@@ -1,0 +1,19 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+html.locked,html.locked body{overflow:hidden;height:100%}
+body{-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.media{position:relative;overflow:hidden;background:#222}
+.media img,.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* two photos in one memory: flick between them like a flipbook */
+.media.pair img:last-child{animation:flick 3.2s steps(1) infinite}
+@keyframes flick{0%{opacity:0}50%,100%{opacity:1}}
+.gate{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;transition:opacity .7s,visibility .7s}
+.gate.open{opacity:0;visibility:hidden}
+.sound{position:fixed;z-index:50;top:max(14px,env(safe-area-inset-top));right:14px;min-height:44px;padding:0 16px;border-radius:22px;font-size:14px;white-space:nowrap}
+#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:55;pointer-events:none}
+@media (prefers-reduced-motion:reduce){
+  .media.pair img{animation:none!important;width:50%;right:auto}
+  .media.pair img:last-child{left:50%}
+}

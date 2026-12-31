@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Happy New Year, my love</title>
+<meta name="theme-color" content="#f4c531">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="shared/core.css">
+<style>
+body{background:#f4c531;color:#17130a;font-family:"Instrument Sans",system-ui,sans-serif}
+.num,h1,h2,.year{font-family:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;font-weight:900}
+.card{position:absolute;inset:0;display:grid;grid-template-columns:54% 46%;background:var(--bg);color:var(--fg);will-change:transform;transform-origin:50% 100%;overflow:hidden}
+.card .media{height:100%}
+.side{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 clamp(24px,4vw,72px) clamp(36px,7vh,80px);min-width:0}
+.num{position:absolute;top:6vh;left:0;font-size:min(72vh,46vw);line-height:.78;transform:translateX(-32%);color:var(--num);pointer-events:none}
+.side h2{position:relative;font-size:clamp(38px,5vw,84px);line-height:.92;text-wrap:balance}
+.side p{position:relative;font-size:clamp(17px,1.35vw,21px);line-height:1.5;max-width:32ch;margin-top:16px}
+.side .date{font-weight:600;font-size:16px;margin:0 0 10px}
+.finale{position:absolute;inset:0;background:#f4c531;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px}
+.year{font-size:min(50vw,68vh);line-height:.78;color:#c8321f}
+.finale h2{font-size:clamp(38px,6vw,92px);line-height:.95;margin-top:.45em;text-wrap:balance}
+.finale p{font-size:19px;line-height:1.5;max-width:34ch;margin:14px 0 24px}
+.btn{min-height:50px;padding:0 26px;background:#17130a;color:#fff;font-weight:600;font-size:17px}
+.again{min-height:50px;padding:0 18px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.btn:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid #17130a;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+.gate{background:#c8321f;color:#fff}
+.gate h1{font-size:min(27vw,42vh);line-height:.82}
+.gate p{font-size:19px;line-height:1.5;margin:26px 0;max-width:30ch}
+.gate .btn{background:#f4c531;color:#17130a}
+.sound{background:#17130a;color:#fff;font-weight:600}
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  .card{grid-template-columns:1fr;grid-template-rows:60% 40%}
+  .side{justify-content:flex-start;padding:22px 22px 0;}
+  .num{top:0;left:auto;right:14px;font-size:min(30vh,58vw);transform:translateY(-97%)}
+  .side h2{font-size:clamp(34px,10.5vw,64px);max-width:9em}
+  .side p{font-size:17px;margin-top:10px;max-width:36ch}
+  .side .date{margin-bottom:6px}
+}
+</style>
+</head>
+<body>
+<main class="track"><div class="stage">
+  <section class="finale">
+    <div class="year" data-t="finale.year"></div>
+    <h2 data-t="finale.title"></h2>
+    <p data-t="finale.text"></p>
+    <div><button class="btn more" data-t="finale.button"></button><button class="again" data-t="finale.again"></button></div>
+  </section>
+</div></main>
+<div class="gate"><h1 data-t="opening.title"></h1><p data-t="opening.text"></p><button class="btn" data-t="opening.button"></button></div>
+<script src="shared/memories.js"></script>
+<script src="shared/core.js"></script>
+<script>
+/* Seven memories count down to midnight: 7, 6, 5 ... then 2027.
+   Colours are picked from each photo: background, text, numeral. */
+const PALETTE = [
+  ["#1d6b45","#fff","#f4c531"], ["#a9572a","#fff","#ffd9b0"], ["#f4c531","#17130a","#1d6b45"], ["#3b3a22","#fff","#c9c08a"],
+  ["#2b2fb0","#fff","#b9e04a"], ["#dfe3e8","#17202b","#2e3b4e"], ["#e39a55","#1f1208","#6b3214"]];
+const stage = document.querySelector(".stage");
+const cards = STORY.memories.map((m, i) => {
+  const c = document.createElement("article"); c.className = "card"; c.dataset.i = i;
+  const [bg, fg, num] = PALETTE[i % PALETTE.length];
+  c.style.cssText = `--bg:${bg};--fg:${fg};--num:${num};z-index:${Show.N - i}`;
+  c.innerHTML = `<div class="side"><div class="num" aria-hidden="true">${Show.N - i}</div><p class="date"></p><h2></h2><p class="text"></p></div>`;
+  c.querySelector(".date").textContent = m.date; c.querySelector("h2").textContent = m.title; c.querySelector(".text").textContent = m.text;
+  c.prepend(Show.media(m)); stage.append(c); return c;
+});
+const fin = document.querySelector(".finale");
+Show.start({ cards, colors: ["#c8321f","#1d6b45","#2b2fb0","#ffffff","#17130a","#e3702c"],
+  render(c, i, d, p, calm) {
+    if (calm) return;
+    c.style.visibility = d >= 1 || d < -1.01 ? "hidden" : "visible";
+    const side = i % 2 ? 1 : -1;
+    c.style.transform = d > 0 ? `translate(${side * d * d * 45}%, ${-d * 128}%) rotate(${side * d * 16}deg)` : `scale(${1 + Math.max(d, -1) * .08})`;
+    c.style.boxShadow = d > 0 ? "0 30px 80px rgba(0,0,0,.45)" : "none";
+    if (i === Show.N - 1) fin.style.transform = `scale(${.9 + .1 * Show.clamp(d)})`;
+  } });
+</script>
+</body>
+</html>
